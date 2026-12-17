@@ -6,10 +6,6 @@ on:
   pull_request:
     branches: [ main, master ]
 
-defaults:
-  run:
-    working-directory: Movie-recap-app
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,7 +20,20 @@ jobs:
           node-version: '20'
 
       - name: Install dependencies
-        run: npm install
+        run: |
+          if [ -f "package.json" ]; then
+            npm install
+          elif [ -f "Movie-recap-app/package.json" ]; then
+            npm --prefix Movie-recap-app install
+          else
+            echo "package.json not found in root or Movie-recap-app/"
+            exit 1
+          fi
 
       - name: TypeScript & Vite build
-        run: npm run build
+        run: |
+          if [ -f "package.json" ]; then
+            npm run build
+          elif [ -f "Movie-recap-app/package.json" ]; then
+            npm --prefix Movie-recap-app run build
+          fi
